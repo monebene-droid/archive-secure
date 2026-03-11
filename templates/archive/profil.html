@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<style>
+    .profile-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 25px;
+    }
+    
+    .profile-card {
+        background: rgba(0,0,0,0.9);
+        border-radius: 20px;
+        border: 1px solid #00ffff33;
+        padding: 30px;
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 3px solid #00ffff;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: #00ffff;
+    }
+    
+    .stat-box {
+        background: #111;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 2rem;
+        color: #00ffff;
+    }
+    
+    .stat-label {
+        color: #888;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-avatar">
+            <i class="fa-solid fa-user-astronaut"></i>
+        </div>
+        <h3 style="text-align: center; color: #00ffff;">{{ user.username }}</h3>
+        <p style="text-align: center; color: #888;">{{ user.email|default:"Email non renseigné" }}</p>
+        
+        <hr style="border-color: #333; margin: 20px 0;">
+        
+        <div class="stat-box">
+            <div class="stat-number">{{ documents_count }}</div>
+            <div class="stat-label">Documents archivés</div>
+        </div>
+        
+        <hr style="border-color: #333; margin: 20px 0;">
+        
+        <div style="color: #888;">
+            <p><i class="fa-solid fa-calendar"></i> Membre depuis: {{ user.date_joined|date:"d/m/Y" }}</p>
+            <p><i class="fa-solid fa-clock"></i> Dernière connexion: {{ user.last_login|date:"d/m/Y H:i" }}</p>
+        </div>
+    </div>
+    
+    <div class="profile-card">
+        <h3 style="color: #00ffff; margin-bottom: 20px;">
+            <i class="fa-solid fa-history"></i> Activité récente
+        </h3>
+        
+        <div style="max-height: 500px; overflow-y: auto;">
+            <table style="width: 100%;">
+                {% for action in actions %}
+                    <tr style="border-bottom: 1px solid #333;">
+                        <td style="padding: 15px 5px;">
+                            <span style="color: #00ffff;">{{ action.get_action_display }}</span>
+                        </td>
+                        <td style="padding: 15px 5px; color: #888;">
+                            {{ action.date_action|date:"d/m/Y H:i" }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" style="text-align: center; padding: 30px; color: #888;">
+                            Aucune activité récente
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

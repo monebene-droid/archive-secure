@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Archiver un document{% endblock %}
+
+{% block content %}
+<style>
+    .upload-container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: rgba(0,0,0,0.9);
+        border-radius: 20px;
+        padding: 40px;
+        border: 1px solid #00ffff33;
+        animation: fadeIn 0.8s;
+    }
+    
+    .upload-title {
+        font-family: 'Orbitron', sans-serif;
+        color: #00ffff;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #00ffff;
+        font-size: 0.9rem;
+    }
+    
+    .cyber-input, .cyber-select, .cyber-file {
+        width: 100%;
+        padding: 12px;
+        background: #111;
+        border: 1px solid #333;
+        border-radius: 8px;
+        color: white;
+        transition: 0.3s;
+    }
+    
+    .cyber-input:focus, .cyber-select:focus, .cyber-file:focus {
+        border-color: #00ffff;
+        box-shadow: 0 0 15px #00ffff;
+        outline: none;
+    }
+    
+    .cyber-file {
+        padding: 10px;
+    }
+    
+    .cyber-file::file-selector-button {
+        background: #00ffff;
+        color: #000;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    .security-info {
+        background: #00ffff10;
+        border-left: 3px solid #00ffff;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 5px;
+    }
+    
+    .security-info i {
+        color: #00ffff;
+        margin-right: 10px;
+    }
+    
+    .errorlist {
+        list-style: none;
+        color: #ff6b6b;
+        margin-top: 5px;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="upload-container">
+    <h2 class="upload-title">
+        <i class="fa-solid fa-cube"></i> ARCHIVER UN DOCUMENT
+    </h2>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="errorlist">
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        <div class="security-info">
+            <i class="fa-solid fa-shield-halved"></i>
+            <strong>Protocole de sécurité :</strong>
+            <ul style="margin-top: 10px; color: #888;">
+                <li>✓ Chiffrement AES-256</li>
+                <li>✓ Hash SHA256 pour l'intégrité</li>
+                <li>✓ Journal d'audit automatique</li>
+            </ul>
+        </div>
+        
+        <button type="submit" class="cyber-button" style="width: 100%;">
+            <i class="fa-solid fa-cloud-upload-alt"></i> LANCER L'ARCHIVAGE
+        </button>
+    </form>
+</div>
+{% endblock %}

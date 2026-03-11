@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Connexion Sécurisée{% endblock %}
+
+{% block content %}
+<style>
+    .login-box {
+        width: 400px;
+        max-width: 90%;
+        background: rgba(0,0,0,0.92);
+        padding: 50px 40px;
+        border-radius: 20px;
+        box-shadow: 0 25px 60px rgba(0,255,255,0.25);
+        text-align: center;
+        margin: 50px auto;
+        animation: fadeIn 1s ease-in-out;
+        backdrop-filter: blur(10px);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .secure-badge {
+        font-size: 12px;
+        color: #00ff99;
+        margin-bottom: 30px;
+    }
+
+    .input-group {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .input-group input {
+        width: 100%;
+        padding: 14px 45px 14px 15px;
+        background: #111;
+        border: 1px solid #333;
+        border-radius: 12px;
+        color: white;
+        transition: 0.4s;
+    }
+
+    .input-group input:focus {
+        border-color: #00ffff;
+        box-shadow: 0 0 15px #00ffff;
+        outline: none;
+        transform: scale(1.02);
+    }
+
+    .input-group i {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #00ffff;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        background: linear-gradient(90deg, #00ffff, #00ff99);
+        color: #000;
+        cursor: pointer;
+        transition: 0.4s;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 20px #00ffff;
+    }
+
+    .errorlist {
+        list-style: none;
+        padding: 10px;
+        margin-bottom: 15px;
+        background: #2b0000;
+        border-left: 4px solid red;
+        border-radius: 6px;
+        font-size: 13px;
+        color: #ff8080;
+    }
+</style>
+
+<div class="login-box">
+    <div class="logo" style="font-family: 'Orbitron', sans-serif; font-size: 22px; color: #00ffff; margin-bottom: 8px;">
+        <i class="fa-solid fa-shield-halved"></i> ARCHIVE SECURE
+    </div>
+    
+    <div class="secure-badge">
+        🔐 Connexion sécurisée SSL
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="input-group">
+            {{ form.username }}
+            <i class="fa fa-user"></i>
+        </div>
+        
+        <div class="input-group">
+            {{ form.password }}
+            <i class="fa fa-lock"></i>
+        </div>
+        
+        {% if form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <button type="submit">
+            <i class="fa-solid fa-right-to-bracket"></i> Se connecter
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% block title %}{{ document.titre }}{% endblock %}
+
+{% block content %}
+<style>
+    .detail-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 25px;
+    }
+    
+    .detail-card {
+        background: rgba(0,0,0,0.9);
+        border-radius: 20px;
+        border: 1px solid #00ffff33;
+        padding: 30px;
+    }
+    
+    .detail-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .detail-icon {
+        font-size: 3rem;
+        color: #00ffff;
+        animation: rotate 10s linear infinite;
+    }
+    
+    @keyframes rotate {
+        from { transform: rotateY(0deg); }
+        to { transform: rotateY(360deg); }
+    }
+    
+    .detail-title {
+        font-family: 'Orbitron', sans-serif;
+        color: #00ffff;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin: 20px 0;
+    }
+    
+    .info-item {
+        background: #111;
+        padding: 15px;
+        border-radius: 10px;
+    }
+    
+    .info-label {
+        color: #888;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+    
+    .info-value {
+        color: white;
+        font-size: 1.1rem;
+    }
+    
+    .security-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        background: #00ff9920;
+        color: #00ff99;
+        border: 1px solid #00ff99;
+        margin-right: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-cyber {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(90deg, #00ffff, #00ff99);
+        color: #000;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(90deg, #ff0066, #ff3366);
+        color: white;
+    }
+    
+    .btn-warning {
+        background: linear-gradient(90deg, #ffaa00, #ff8800);
+        color: #000;
+    }
+    
+    .btn-cyber:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 20px currentColor;
+    }
+    
+    .history-list {
+        list-style: none;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    
+    .history-item {
+        background: #111;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        border-left: 3px solid #00ffff;
+    }
+    
+    .hash-code {
+        background: #111;
+        padding: 10px;
+        border-radius: 5px;
+        font-family: monospace;
+        color: #00ffff;
+        word-break: break-all;
+        font-size: 0.9rem;
+    }
+    
+    .encryption-info {
+        background: #00ffff10;
+        border: 1px solid #00ffff;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 20px 0;
+    }
+    
+    .warning-message {
+        background: #ff006620;
+        border-left: 4px solid #ff0066;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 20px 0;
+        color: #ff8888;
+    }
+    
+    @media (max-width: 768px) {
+        .detail-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="detail-container">
+    <div class="detail-card">
+        <div class="detail-header">
+            <div class="detail-icon">
+                <i class="fa-solid fa-cube"></i>
+            </div>
+            <div class="detail-title">
+                <h1>{{ document.titre }}</h1>
+                <div>
+                    <span class="security-badge">
+                        <i class="fa-solid fa-lock"></i> Chiffré AES-256
+                    </span>
+                    {% if integrite_ok %}
+                        <span class="security-badge" style="background: #00ff9920; color: #00ff99;">
+                            <i class="fa-solid fa-check-circle"></i> Intègre
+                        </span>
+                    {% else %}
+                        <span class="security-badge" style="background: #ff006620; color: #ff0066; border-color: #ff0066;">
+                            <i class="fa-solid fa-exclamation-triangle"></i> Altéré !
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Informations de chiffrement -->
+        <div class="encryption-info">
+            <h4 style="color: #00ffff; margin-bottom: 10px;">
+                <i class="fa-solid fa-shield-halved"></i> Protection cryptographique
+            </h4>
+            <p style="color: #888;">
+                <strong>Statut:</strong> 
+                {% if document.est_chiffre %}
+                    <span style="color: #00ff99;">✓ Fichier chiffré (illisible sans l'application)</span>
+                {% endif %}
+            </p>
+            <p style="color: #888; font-size: 0.9rem;">
+                <i class="fa-solid fa-circle-info"></i>
+                Les fichiers stockés sur votre disque sont chiffrés. 
+                Seule cette application peut les déchiffrer.
+            </p>
+        </div>
+        
+        {% if not integrite_ok %}
+            <div class="warning-message">
+                <i class="fa-solid fa-exclamation-circle"></i>
+                <strong>ATTENTION:</strong> Ce document a été modifié en dehors de l'application !
+                Son intégrité n'est plus garantie.
+            </div>
+        {% endif %}
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Type</div>
+                <div class="info-value">{{ document.get_type_document }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Date d'archivage</div>
+                <div class="info-value">{{ document.date_creation|date:"d/m/Y H:i" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Taille</div>
+                <div class="info-value">{{ document.taille|filesizeformat }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Propriétaire</div>
+                <div class="info-value">{{ document.proprietaire.username }}</div>
+            </div>
+        </div>
+        
+        {% if document.description %}
+            <div style="margin: 20px 0;">
+                <div class="info-label">Description</div>
+                <p style="color: #888;">{{ document.description }}</p>
+            </div>
+        {% endif %}
+        
+        <div style="margin: 20px 0;">
+            <div class="info-label">Empreinte SHA256 (fichier original)</div>
+            <div class="hash-code">{{ document.hash_sha256 }}</div>
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <div class="info-label">Empreinte SHA256 (fichier chiffré)</div>
+            <div class="hash-code">{{ document.hash_chiffre|default:"Non disponible" }}</div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{% url 'telecharger_document' document.pk %}" class="btn-cyber btn-primary">
+                <i class="fa-solid fa-download"></i> Télécharger (déchiffré)
+            </a>
+            
+            {% if document.type_document == 'PHOTO' %}
+                <a href="{% url 'visualiser_document' document.pk %}" target="_blank" class="btn-cyber btn-primary">
+                    <i class="fa-solid fa-eye"></i> Visualiser
+                </a>
+            {% endif %}
+            
+            <a href="{% url 'verifier_integrite' document.pk %}" class="btn-cyber btn-warning">
+                <i class="fa-solid fa-check-double"></i> Vérifier
+            </a>
+            
+            <a href="{% url 'supprimer_document' document.pk %}" class="btn-cyber btn-danger">
+                <i class="fa-solid fa-trash"></i> Supprimer
+            </a>
+            
+            <a href="{% url 'liste_documents' %}" class="btn-cyber" style="background: #333; color: white;">
+                <i class="fa-solid fa-arrow-left"></i> Retour
+            </a>
+        </div>
+        
+        <p style="color: #666; font-size: 0.8rem; margin-top: 20px;">
+            <i class="fa-solid fa-lock"></i>
+            Emplacement physique: <code style="background: #111; padding: 2px 5px;">{{ document.fichier.path }}</code>
+        </p>
+    </div>
+    
+    <div class="detail-card">
+        <h3 style="color: #00ffff; margin-bottom: 20px;">
+            <i class="fa-solid fa-history"></i> Journal d'audit
+        </h3>
+        
+        <ul class="history-list">
+            {% for action in historique %}
+                <li class="history-item">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #00ffff;">{{ action.get_action_display }}</span>
+                        <span style="color: #888;">{{ action.date_action|date:"H:i:s" }}</span>
+                    </div>
+                    <div style="color: #888; font-size: 0.9rem; margin-top: 5px;">
+                        {{ action.date_action|date:"d/m/Y" }} - IP: {{ action.adresse_ip }}
+                    </div>
+                    {% if action.details %}
+                        <div style="color: #666; font-size: 0.8rem; margin-top: 5px;">
+                            {{ action.details }}
+                        </div>
+                    {% endif %}
+                </li>
+            {% empty %}
+                <li style="color: #888; text-align: center; padding: 20px;">
+                    Aucune action enregistrée
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

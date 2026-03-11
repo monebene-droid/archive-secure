@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Confirmation suppression{% endblock %}
+
+{% block content %}
+<style>
+    .confirm-box {
+        max-width: 500px;
+        margin: 100px auto;
+        background: rgba(0,0,0,0.9);
+        border-radius: 20px;
+        border: 1px solid #ff0066;
+        padding: 40px;
+        text-align: center;
+        animation: shake 0.5s;
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+    
+    .warning-icon {
+        font-size: 4rem;
+        color: #ff0066;
+        margin-bottom: 20px;
+    }
+    
+    .confirm-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+    
+    .btn-confirm {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        text-decoration: none;
+    }
+    
+    .btn-danger {
+        background: #ff0066;
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #333;
+        color: white;
+    }
+    
+    .btn-confirm:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px currentColor;
+    }
+</style>
+
+<div class="confirm-box">
+    <div class="warning-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <h2 style="color: #ff0066;">ATTENTION</h2>
+    <p style="color: #888; margin: 20px 0;">
+        Êtes-vous sûr de vouloir supprimer définitivement le document<br>
+        "<strong style="color: white;">{{ document.titre }}</strong>" ?
+    </p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="confirm-actions">
+            <button type="submit" class="btn-confirm btn-danger">
+                <i class="fa-solid fa-trash"></i> Oui, supprimer
+            </button>
+            <a href="{% url 'detail_document' document.pk %}" class="btn-confirm btn-secondary">
+                <i class="fa-solid fa-times"></i> Annuler
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
